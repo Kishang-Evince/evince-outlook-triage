@@ -1,0 +1,9 @@
+{
+  "name": "outlook-action-board-skills",
+  "version": "0.1.0",
+  "description": "Claude Code skills for the Outlook action board: a read-only daily board of your Outlook mail, with local Ignore and draft editor.",
+  "bin": { "outlook-action-board-skills": "bin/install.js" },
+  "files": ["bin", "skills"],
+  "license": "UNLICENSED",
+  "private": true
+}

@@ -1,0 +1,9 @@
+body,td,p,b,span,a,li{font-family:Inter,-apple-system,"Segoe UI",Roboto,Arial,Helvetica,sans-serif}
+a{color:#343CED}
+.lab{font-size:10px;line-height:14px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#727272}
+@media only screen and (max-width:600px){
+  .stackc{display:block!important;width:100%!important;text-align:left!important;padding:10px 0 0 0!important}
+  .kpi-td{display:inline-block!important;width:48%!important;padding:0 1% 8px 0!important;box-sizing:border-box}
+  .g4{display:inline-block!important;width:48%!important;box-sizing:border-box}
+  .wrapc{padding:14px 8px!important}
+}
