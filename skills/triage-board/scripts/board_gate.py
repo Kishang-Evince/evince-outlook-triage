@@ -864,6 +864,7 @@ def mark(code, text):
 
 
 LAST_CHANCE = 3  # refusals of one row before the gate leaves that row out instead of blocking the whole brief
+STRICT = os.environ.get('BOARD_GATE_STRICT', '1') == '1'  # strict: no row is ever left out, every refusal blocks the board
 
 
 def refused_cids(text, result, board):
@@ -918,7 +919,7 @@ def main():
             break
         more = refused_cids(buf.getvalue(), seen.get('result') or {'conversations': [], 'awaiting': []}, seen.get('board') or {})
         # last chance only for a row refused LAST_CHANCE times itself, a row the agent has not seen refused yet gets its fixes
-        ripe = {c: r for c, r in (more or {}).items() if counts.get(c, 0) >= LAST_CHANCE}
+        ripe = {} if STRICT else {c: r for c, r in (more or {}).items() if counts.get(c, 0) >= LAST_CHANCE}
         if not ripe:
             break
         skip.update(ripe)

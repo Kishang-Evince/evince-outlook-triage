@@ -34,8 +34,10 @@ def save(data):
 
 def save_draft(message_id, subject, body_html):
     data = load()
+    earlier = [d for d in data.get('drafts', []) if d.get('messageId') == message_id]
     data['drafts'] = [d for d in data.get('drafts', []) if d.get('messageId') != message_id]
     data['drafts'].append({'messageId': message_id, 'subject': subject, 'bodyHtml': body_html,
+                           'state': 'rewritten' if earlier else 'ready',
                            'revised': time.strftime('%Y-%m-%dT%H:%M:%S')})
     save(data)
 
@@ -43,25 +45,4 @@ def save_draft(message_id, subject, body_html):
 def delete_draft(message_id):
     data = load()
     data['drafts'] = [d for d in data.get('drafts', []) if d.get('messageId') != message_id]
-    save(data)
-
-
-def log_action(action, cids):
-    data = load()
-    data.setdefault('undoStack', []).append({'action': action, 'cids': cids, 'timestamp': time.strftime('%Y-%m-%dT%H:%M:%S')})
-    save(data)
-
-
-def change_list(key, value, add):
-    data = load()
-    items = [x for x in data.get(key, []) if x != value]
-    if add:
-        items.append(value)
-    data[key] = items
-    save(data)
-
-
-def set_style(text):
-    data = load()
-    data['writingStyle'] = text
     save(data)

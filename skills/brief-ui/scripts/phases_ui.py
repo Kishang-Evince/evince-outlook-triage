@@ -95,7 +95,8 @@ def render(d, interactive=False, token='', rev=''):
         topic = f' <span class="tag">Topic: {E(v.get("topic"))}</span>' if ok(v.get('topic')) else ''
         dr = drafts_by.get(str(v.get('cid') or ''))
         if dr:
-            topic += ' <span class="tag draft ready">Draft ready</span>'
+            label, cls = ('Rewritten', 'rewritten') if dr.get('state') == 'rewritten' else ('Draft ready', 'ready')
+            topic += f' <span class="tag draft {cls}">{label}</span>'
         topic = vip + topic
         if c['key'] == 'waiting':
             line = [('Follow-up', v.get('followUp')), ('Responses', v.get('responses'))]
@@ -317,6 +318,7 @@ def render(d, interactive=False, token='', rev=''):
     @media (prefers-reduced-motion:reduce){.go{transition:none}.kp,.kp::after{transition:none}.item,.js .item.reveal{transition:none}.item:hover,.item:focus-within,.js .item.reveal.in:hover,.js .item.reveal.in:focus-within{transform:none}html{scroll-behavior:auto}.js .reveal{opacity:1;transform:none;transition:none}details summary span{transition:none}}
 .tag.vip{background:var(--lime);color:var(--lime-ink)}
 .tag.draft.ready{background:rgba(213,242,91,.55);color:var(--lime-ink)}
+.tag.draft.rewritten{background:rgba(79,107,0,.2);color:var(--accent)}
     """
 
     JS = """
@@ -434,7 +436,8 @@ def render(d, interactive=False, token='', rev=''):
                              ensure_ascii=False).replace('<', '\\u003c')
         items = ''.join(
             f'<div class="draft-item"><b>{E(r.get("subject"))}</b> '
-            '<span class="tag draft ready">Draft ready</span> '
+            f'<span class="tag draft {"rewritten" if r.get("state") == "rewritten" else "ready"}">'
+            f'{"Rewritten" if r.get("state") == "rewritten" else "Draft ready"}</span> '
             f'<button type="button" class="draft-revise" data-id="{E(r.get("messageId"))}">Revise</button> '
             f'<button type="button" class="draft-copy" data-id="{E(r.get("messageId"))}">Copy to Copilot</button></div>'
             for r in rows)

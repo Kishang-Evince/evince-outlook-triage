@@ -238,12 +238,7 @@ def make_server(workdir, token, host='127.0.0.1', port=0):
                         entries, missing = undo_numbers(entries, sorted(set(nums)))
                 except co.StructuralError as e:
                     return self.fail(400, str(e))
-                before = {e.get('cid') for e in local_data.load().get('ignored', []) if isinstance(e, dict)}
                 local_data.save({**local_data.load(), 'ignored': entries})
-                after = {e.get('cid') for e in entries if isinstance(e, dict)}
-                changed = sorted(c for c in before ^ after if c)
-                if changed:
-                    local_data.log_action(path[1:], changed)
                 new_rev = current_rev(raw)
             self.send_json(200, {'ok': True, 'rev': new_rev, 'missing': missing})
 
