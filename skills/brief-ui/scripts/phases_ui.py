@@ -430,7 +430,8 @@ def render(d, interactive=False, token='', rev=''):
         for key in ('must', 'waitingYou', 'waiting', 'review'):
             for v in d.get(key, []):
                 if isinstance(v, dict) and str(v.get('cid') or '').strip():
-                    cards.append({'cid': str(v['cid']), 'subject': str(v.get('subject') or '')})
+                    cards.append({'cid': str(v['cid']), 'subject': str(v.get('subject') or ''),
+                                  'link': str(v.get('link') or '') if str(v.get('link') or '').startswith('https://') else ''})
         payload = json.dumps({'cards': cards, 'drafts': [{'messageId': str(r.get('messageId') or ''), 'subject': str(r.get('subject') or ''),
                                                           'bodyHtml': str(r.get('bodyHtml') or '')} for r in rows]},
                              ensure_ascii=False).replace('<', '\\u003c')
@@ -503,8 +504,10 @@ def render(d, interactive=False, token='', rev=''):
       })
       .catch(function(){say('Could not reach the board server');});
   }
+  function linkFor(id){for(var i=0;i<data.cards.length;i++){if(data.cards[i].cid===id)return data.cards[i].link;}return '';}
   function promptFor(id,s,text){
-    return 'Create an Outlook reply draft. Do not send it.\nReply to message ID: '+id+'\nSubject: '+s+'\nBody (plain text):\n'+text;
+    var l=linkFor(id);
+    return 'Create an Outlook reply draft. Do not send it.\nReply to this email: '+(l||'search your mailbox for the subject below')+'\nSubject: '+s+'\nBody (plain text):\n'+text;
   }
   function copy(text){
     function fallback(){
