@@ -111,15 +111,33 @@ def render(d, interactive=False, token='', rev=''):
         upd_html = ''.join(f'<div class="u"><b>{E(k)}</b><span>{E(val)}</span></div>' for k, val in upd if ok(val))
         detail = (f'<details><summary>Details <span aria-hidden="true">+</span></summary><div class="dgrid">{grid_html}</div>'
                   + (f'<div class="dupd"><span class="k">Updates</span>{upd_html}</div>' if upd_html else '') + '</details>')
+        draft = ''
+        if dr:
+            btn = (f'<button type="button" class="draft-copy" data-id="{E(v.get("cid"))}">Copy to Copilot</button>' if interactive else '')
+            draft = (f'<details class="dcard"><summary>Draft <span aria-hidden="true">+</span></summary>'
+                     f'<pre class="dtext">{E(dr.get("bodyHtml") or dr.get("body") or "")}</pre>{btn}</details>')
         return (f'<article class="item reveal" id="c{c["n"]}" data-n="{c["n"]}" data-sec="{c["key"]}">'
                 f'<p class="kind">{select_box(c)}<span class="cn">{c["n"]:02d}</span>{E(KIND[c["key"]])} &middot; <span class="when">{E(due_text(c) or "No due date")}</span></p>'
                 f'<h3>{E(ask(c))}</h3><p class="by">{E(who(c))} &middot; {E(v.get("subject"))}{topic}</p>'
-                f'<p class="why">{line_html}</p>{detail}{link}</article>')
+                f'<p class="why">{line_html}</p>{detail}{draft}{link}</article>')
 
 
     def has_tag(c):
         return (ok(c['v'].get('vip')) and c['v'].get('vip') is not False) or ok(c['v'].get('topic'))
 
+
+    def vip_html():
+        parsed = {'VIP': [], 'TOPIC': []}
+        for part in str(d.get('vipLine') or '').split('|'):
+            k, _, rest = part.partition(':')
+            if k.strip().upper() in parsed:
+                parsed[k.strip().upper()] = [x.strip() for x in rest.split(',') if x.strip() and x.strip().lower() != 'none']
+        lists = (('VIP contacts', d.get('vipContacts') or parsed['VIP']), ('VIP topics', d.get('vipTopics') or parsed['TOPIC']))
+        rows = ''.join(
+            f'<div class="vrow"><span class="k">{name}</span>'
+            + (''.join(f'<span class="tag vip">{E(x)}</span>' for x in items) or '<span class="none">None set</span>') + '</div>'
+            for name, items in lists)
+        return f'<section class="vipbar" aria-label="VIP contacts and topics">{rows}</section>'
 
     def kpi_pills():
         """The board's six KPIs as pills. Each pill jumps to its section below, and the page highlights that section's cards."""
@@ -317,6 +335,11 @@ def render(d, interactive=False, token='', rev=''):
     @media (max-width:860px){.shell{grid-template-columns:minmax(0,1fr)}.rail{position:relative;height:auto;overflow:visible;flex-direction:column;align-items:stretch;gap:12px;padding:16px}.rail nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}.kp{min-width:0;grid-template-columns:22px 1fr auto;padding:8px 10px}.kp .kl{min-width:0;font-size:12px}.vert{display:none}.hero,.phase,.tail{padding-left:22px;padding-right:22px}.phase h2{font-size:34px}.phase>header{grid-template-columns:minmax(0,1fr)}.pn{display:none}.dgrid{grid-template-columns:1fr 1fr}.u{grid-template-columns:100px 1fr}.bar{bottom:10px}.bar .c{display:none}.hero h1{font-size:40px}.item{padding-right:64px}}
     @media (prefers-reduced-motion:reduce){.go{transition:none}.kp,.kp::after{transition:none}.item,.js .item.reveal{transition:none}.item:hover,.item:focus-within,.js .item.reveal.in:hover,.js .item.reveal.in:focus-within{transform:none}html{scroll-behavior:auto}.js .reveal{opacity:1;transform:none;transition:none}details summary span{transition:none}}
 .tag.vip{background:var(--lime);color:var(--lime-ink)}
+.vipbar{display:flex;flex-wrap:wrap;gap:12px 32px;padding:4px 56px 20px}
+.vrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.vrow .k{font:700 12px "Inter",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.vrow .none{font:13px "Inter",sans-serif;color:var(--mute)}
+@media (max-width:860px){.vipbar{padding-left:22px;padding-right:22px}}
 .tag.draft.ready{background:rgba(213,242,91,.55);color:var(--lime-ink)}
 .tag.draft.rewritten{background:rgba(79,107,0,.2);color:var(--accent)}
     """
@@ -343,8 +366,14 @@ def render(d, interactive=False, token='', rev=''):
 
 
     ICSS = """
-.sel{display:inline-flex;margin-right:10px;vertical-align:middle}
-.pick{width:18px;height:18px;accent-color:var(--accent,#4F6B00);cursor:pointer}
+.sel{display:inline-flex;align-items:center;margin-right:12px;vertical-align:-4px}
+.pick{appearance:none;-webkit-appearance:none;display:inline-grid;place-content:center;width:18px;height:18px;margin:0;border:1.5px solid #9AA891;border-radius:6px;background:var(--panel,#fff);cursor:pointer;transition:background .2s,border-color .2s}
+.pick::after{content:"";width:9px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px) scale(0);transition:transform .15s}
+.pick:checked{background:var(--accent,#4F6B00);border-color:var(--accent,#4F6B00)}
+.pick:checked::after{transform:rotate(-45deg) translate(1px,-1px) scale(1)}
+.pick:focus-visible{outline:2px solid var(--accent,#4F6B00);outline-offset:2px}
+.dtext{white-space:pre-wrap;font:14px/1.5 "Inter",sans-serif;background:var(--ground,#F4F7EC);border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0}
+.dcard .draft-copy{font:600 13px "Inter",sans-serif;border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;background:var(--lime);color:var(--lime-ink)}
 .item[aria-selected="true"]{border-color:var(--accent,#4F6B00);box-shadow:0 0 0 2px rgba(79,107,0,.25)}
 .igbar{position:fixed;right:24px;bottom:84px;z-index:6;display:flex;align-items:center;gap:12px;background:var(--lime-ink);color:var(--lime);border-radius:999px;padding:8px 8px 8px 18px;font:600 14px "Inter",sans-serif;box-shadow:0 18px 40px -12px rgba(20,35,28,.35)}
 .igbar[hidden]{display:none}
@@ -527,7 +556,7 @@ def render(d, interactive=False, token='', rev=''):
   [].slice.call(document.querySelectorAll('.draft-copy')).forEach(function(b){
     b.addEventListener('click',function(){
       var d=findDraft(b.dataset.id);
-      if(d) copy(promptFor(d.messageId,d.subject,d.bodyHtml));
+      if(d){copy(promptFor(d.messageId,d.subject,d.bodyHtml));var t=b.textContent;b.textContent='Copied';setTimeout(function(){b.textContent=t;},1500);}
     });});
   sel.addEventListener('change',function(){loadFor(sel.value);});
   saveBtn.addEventListener('click',function(){
@@ -562,7 +591,7 @@ def render(d, interactive=False, token='', rev=''):
                 f'<h1>{counts["past"] + counts["today"]} to act on, <em>{len(cards)}</em> open.</h1>'
                 f'<p>{E(d.get("summary"))}</p>'
                 f'<p class="vo">{VO_TEXT}</p></section>'
-                f'{phase_html}'
+                f'{vip_html()}{phase_html}'
                 f'{section(5, "commit", "Commitments", counts_commit, "<ul class=\"ledger\">" + commit_html + "</ul>")}'
                 f'{section(6, "meet", "Meeting prep", len(meet), meet_html)}'
                 f'{drafts_html()}{ignored_html()}{left_out_html()}'
