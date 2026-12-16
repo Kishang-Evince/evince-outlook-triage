@@ -114,8 +114,14 @@ def render(d, interactive=False, token='', rev=''):
         draft = ''
         if dr:
             btn = (f'<button type="button" class="draft-copy" data-id="{E(v.get("cid"))}">Copy to Copilot</button>' if interactive else '')
-            draft = (f'<details class="dcard"><summary>Draft <span aria-hidden="true">+</span></summary>'
-                     f'<pre class="dtext">{E(dr.get("bodyHtml") or dr.get("body") or "")}</pre>{btn}</details>')
+            seen = ' &middot; '.join(E(x) for x in (who(c), v.get('original')) if ok(x))
+            orig = (f'<pre class="dtext">{E(v.get("preview"))}</pre>' if ok(v.get('preview'))
+                    else '<p class="dnote">Original mail not saved on this card.</p>')
+            to = f'<p class="dmeta">To {E(v.get("replyTo"))}</p>' if ok(v.get('replyTo')) else ''
+            draft = ('<details class="dcard"><summary>Review draft <span aria-hidden="true">+</span></summary><div class="dcols">'
+                     f'<div class="dcol orig"><p class="dlabel">Original mail</p><p class="dmeta">{seen}</p>{orig}</div>'
+                     f'<div class="dcol mine"><p class="dlabel">Your draft</p>{to}'
+                     f'<pre class="dtext">{E(dr.get("bodyHtml") or dr.get("body") or "")}</pre></div></div>{btn}</details>')
         return (f'<article class="item reveal" id="c{c["n"]}" data-n="{c["n"]}" data-sec="{c["key"]}">'
                 f'<p class="kind">{select_box(c)}<span class="cn">{c["n"]:02d}</span>{E(KIND[c["key"]])} &middot; <span class="when">{E(due_text(c) or "No due date")}</span></p>'
                 f'<h3>{E(ask(c))}</h3><p class="by">{E(who(c))} &middot; {E(v.get("subject"))}{topic}</p>'
@@ -335,6 +341,14 @@ def render(d, interactive=False, token='', rev=''):
     @media (max-width:860px){.shell{grid-template-columns:minmax(0,1fr)}.rail{position:relative;height:auto;overflow:visible;flex-direction:column;align-items:stretch;gap:12px;padding:16px}.rail nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}.kp{min-width:0;grid-template-columns:22px 1fr auto;padding:8px 10px}.kp .kl{min-width:0;font-size:12px}.vert{display:none}.hero,.phase,.tail{padding-left:22px;padding-right:22px}.phase h2{font-size:34px}.phase>header{grid-template-columns:minmax(0,1fr)}.pn{display:none}.dgrid{grid-template-columns:1fr 1fr}.u{grid-template-columns:100px 1fr}.bar{bottom:10px}.bar .c{display:none}.hero h1{font-size:40px}.item{padding-right:64px}}
     @media (prefers-reduced-motion:reduce){.go{transition:none}.kp,.kp::after{transition:none}.item,.js .item.reveal{transition:none}.item:hover,.item:focus-within,.js .item.reveal.in:hover,.js .item.reveal.in:focus-within{transform:none}html{scroll-behavior:auto}.js .reveal{opacity:1;transform:none;transition:none}details summary span{transition:none}}
 .tag.vip{background:var(--lime);color:var(--lime-ink)}
+.dcols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0}
+.dcol{border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.dcol.orig{background:#EEF1EA}
+.dcol.mine{background:var(--panel);border-left:3px solid var(--accent)}
+.dlabel{margin:0 0 4px;font:700 11px "Inter",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.dmeta,.dnote{margin:0 0 8px;font:12px/1.4 "Inter",sans-serif;color:var(--mute)}
+.dtext{white-space:pre-wrap;word-break:break-word;font:14px/1.5 "Inter",sans-serif;margin:0;color:var(--ink)}
+@media (max-width:760px){.dcols{grid-template-columns:1fr}}
 .vipbar{display:flex;flex-wrap:wrap;gap:12px 32px;padding:4px 56px 20px}
 .vrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .vrow .k{font:700 12px "Inter",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
@@ -372,7 +386,6 @@ def render(d, interactive=False, token='', rev=''):
 .pick:checked{background:var(--accent,#4F6B00);border-color:var(--accent,#4F6B00)}
 .pick:checked::after{transform:rotate(-45deg) translate(1px,-1px) scale(1)}
 .pick:focus-visible{outline:2px solid var(--accent,#4F6B00);outline-offset:2px}
-.dtext{white-space:pre-wrap;font:14px/1.5 "Inter",sans-serif;background:var(--ground,#F4F7EC);border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0}
 .dcard .draft-copy{font:600 13px "Inter",sans-serif;border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;background:var(--lime);color:var(--lime-ink)}
 .item[aria-selected="true"]{border-color:var(--accent,#4F6B00);box-shadow:0 0 0 2px rgba(79,107,0,.25)}
 .igbar{position:fixed;right:24px;bottom:84px;z-index:6;display:flex;align-items:center;gap:12px;background:var(--lime-ink);color:var(--lime);border-radius:999px;padding:8px 8px 8px 18px;font:600 14px "Inter",sans-serif;box-shadow:0 18px 40px -12px rgba(20,35,28,.35)}

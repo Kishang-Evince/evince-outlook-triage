@@ -22,7 +22,7 @@ ignored      [{ n, subject, cards }], optional. The items ignored in this chat, 
              The script writes it for --ignore and --undo (with the removed cards in cards). Do not write it yourself
 
 card         person, subject, vip (true), topic, ask, action, confidence, ownership, messages,
-             why, due, original, latest, more (optional), also (optional), link (optional),
+             why, due, original, latest, more (optional), also (optional), link (optional), preview (optional, the key message text for the draft panel), replyTo (optional, the sender address),
              cid (the conversationId, always write it)
 waitingCard  recipients, subject, vip (true), topic, daysWaiting, asked, sent, staleness, followUp,
              responses (optional), link (optional), cid (the conversationId, always write it)
