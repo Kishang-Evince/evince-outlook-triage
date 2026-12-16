@@ -12,6 +12,7 @@ Nothing is written or sent.
 import contextlib
 import datetime
 import io
+import difflib
 import glob
 import hashlib
 import re
@@ -174,6 +175,21 @@ def card_cids(board):
             if isinstance(card, dict) and card.get('cid'):
                 cids.add(str(card['cid']))
     return cids
+
+
+def unknown_cids(result, board):
+    """[(where, note)] for cards and commitment rows whose cid is no row of the triage table. A mistyped hash would otherwise only show as a missing row."""
+    known = {row['cid'] for _, row in labelled(result)}
+    bad = [(key, c) for key in SECTIONS for c in board.get(key) or [] if isinstance(c, dict) and c.get('cid')]
+    commits = board.get('commitments') if isinstance(board.get('commitments'), dict) else {}
+    bad += [(key, r) for key in ('mine', 'others') for r in commits.get(key) or [] if isinstance(r, dict) and r.get('cid')]
+    out = []
+    for where, c in bad:
+        cid = str(c['cid'])
+        if cid not in known:
+            near = difflib.get_close_matches(cid, known, n=1, cutoff=0.6)
+            out.append((where, f"{cid} is not in the triage table" + (f', did you mean {near[0]}' if near else ', copy the cid from the triage table')))
+    return out
 
 
 def labelled(result):
@@ -754,7 +770,8 @@ def check(skip=None, seen=None):
     cids = card_cids(board)
     commit_cids = promise_cids(result, board)
     gaps = missing(result, cids, classified, is_scoped(board), promise_labels(result, board))
-    for check_name, found in (('promise rows that need your request\'s date', promise_due_gaps(result, board)),
+    for check_name, found in (("cards and commitment rows whose cid is not in the triage table", unknown_cids(result, board)),
+                              ('promise rows that need your request\'s date', promise_due_gaps(result, board)),
                               ('cards that leave out someone still waiting', waiting_name_gaps(result, board)),
                               ('cards that spell a name two ways', card_name_gaps(result, board)),
                               ('commitment rows that name the wrong person', promiser_gaps(result, board))):
