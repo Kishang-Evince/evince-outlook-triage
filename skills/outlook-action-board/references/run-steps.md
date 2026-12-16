@@ -196,9 +196,9 @@ When INCLUDE_CALENDAR is no, make no calendar call and show "Calendar off" as th
 
 Step 3F: VIP and Topics
 
-This version has no saved lists and no writing style. If the user's chat message asks to add, remove or show VIP or topic entries, or to learn or change the writing style, answer in one line that saved lists and the style need write access and are not available yet, and say the user can name VIP or topic entries in the message that starts a run, which then count for that run only. Do not build the board for such a message.
+Saved VIP contacts and topics are kept in the local data file on this computer, never in Microsoft 365. At the start of every run read them with: python3 ~/.claude/skills/brief-ui/scripts/local_data.py vip show. It prints JSON with contacts and topics. If the user's chat message asks to add, remove, replace or show VIP or topic entries, run local_data.py vip add, remove, set or show with --contacts and --topics (comma separated names or phrases), tell the user the result in one line and do not build the board for that message. Learning or changing the writing style is not available: answer that in one line.
 
-Entries the user names in the run message count for this run. If there are none, skip VIP and topic matching.
+Entries the user names in the message that starts a run count for that run, together with the saved ones. When the board has VIP or topic entries, write vipLine in board.json as one pill per entry, for example "VIP: Micah | VIP: Dharmesh | TOPIC: Glean | TOPIC: EFax". When you leave vipLine out, the board script fills it from the saved lists. If there are no entries at all, skip VIP and topic matching.
 
 An email is a VIP match when its sender or any To recipient matches a VIP entry by address, alias, domain or display name, case-insensitively. A To-recipient match counts only when the email has 5 or fewer To recipients. An email is a topic match when its subject or body matches a topic phrase exactly or by meaning.
 

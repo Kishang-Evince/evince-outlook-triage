@@ -94,7 +94,7 @@ def write_json_atomic(path, data):
 
 def prepare(data):
     """The steps every board goes through before it is drawn or changed: join people, mark VIP and topics, order the cards."""
-    return co.order_cards(co.mark_vip_topics(co.join_people(data)))
+    return co.order_cards(co.mark_vip_topics(co.join_people(local_data.apply_vip(data))))
 
 
 def apply_ignore(data, ns):
