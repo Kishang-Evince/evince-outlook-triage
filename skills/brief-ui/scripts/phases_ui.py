@@ -185,10 +185,28 @@ def render(d, interactive=False, token='', rev=''):
         phase_html += section(idx, key, title, len(items), body)
 
 
-    commit_html = ''.join(
-        f'<li><b>{E(r.get("who"))}</b> {E(r.get("what"))} <span class="k">{E(r.get("due"))} &middot; {E(r.get("status"))}'
-        f'{" &middot; Overdue" if r.get("overdue") else ""} &middot; {E(label)}</span></li>'
-        for kind, label in (('mine', 'Mine'), ('others', 'Others owe me')) for r in c_.get(kind, []))
+    def commit_card_html(n, kind, r):
+        status = E(r.get('status'))
+        link = (f'<a class="go" href="{E(r.get("link"))}" target="_blank" rel="noopener noreferrer" aria-label="Open in Outlook" title="Open in Outlook">'
+                '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+                'stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>'
+                if ok(r.get('link')) else '')
+        due = E(r.get('due')) if ok(r.get('due')) else 'No due date'
+        over = ' <span class="tag vip">Overdue</span>' if r.get('overdue') else ''
+        label = 'Mine' if kind == 'mine' else 'Others owe me'
+        return (f'<article class="item reveal" id="c{n}" data-n="{n}" data-sec="commit">'
+                f'<p class="kind">{select_box({"n": n})}<span class="cn">{n:02d}</span>Commitment &middot; <span class="when">{due}</span></p>'
+                f'<h3>{E(r.get("what"))}</h3><p class="by">{E(r.get("who"))} &middot; {label}{over}</p>'
+                f'<p class="why"><b>Status:</b> {status}</p>{link}</article>')
+
+    commit_html = ''
+    next_n = len(cards) + 1
+    for kind in ('mine', 'others'):
+        for r in c_.get(kind, []):
+            if isinstance(r, dict):
+                commit_html += commit_card_html(next_n, kind, r)
+                next_n += 1
+    commit_body = (f'<div class="cards">{commit_html}</div>' if commit_html else '')
 
 
     def meet_block(e):
@@ -605,7 +623,7 @@ def render(d, interactive=False, token='', rev=''):
                 f'<p>{E(d.get("summary"))}</p>'
                 f'<p class="vo">{VO_TEXT}</p></section>'
                 f'{vip_html()}{phase_html}'
-                f'{section(5, "commit", "Commitments", counts_commit, "<ul class=\"ledger\">" + commit_html + "</ul>")}'
+                f'{section(5, "commit", "Commitments", counts_commit, commit_body)}'
                 f'{section(6, "meet", "Meeting prep", len(meet), meet_html)}'
                 f'{drafts_html()}{ignored_html()}{left_out_html()}'
                 f'<p class="foot">{E(d.get("summary"))}</p></main>'

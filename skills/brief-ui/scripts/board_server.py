@@ -52,6 +52,9 @@ def ignore_numbers(view, entries, ns):
         for c in view.get(key, []):
             n += 1
             cards[n] = c
+    for _, r in apply_ignored.commit_rows(view):
+        n += 1
+        cards[n] = {'cid': apply_ignored.commit_key(r), 'subject': r.get('what') or ''}
     valid = [x for x in ns if x in cards]
     if not valid:
         raise co.StructuralError('ignore', 'no card ' + ', '.join(str(x) for x in ns))

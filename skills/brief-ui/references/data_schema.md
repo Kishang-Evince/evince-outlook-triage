@@ -10,6 +10,7 @@ highlights  text, optional and not shown. Neither page draws a Highlights block.
 must, waitingYou, review   lists of card
 waiting                    list of waitingCard
 commitments  { mine: [row], others: [row] }, optional
+             Each row is a card in the Commitments section, numbered after the four card sections. Its ignore id is the promise, not the conversation, so ignoring one promise keeps the waiting card on the same thread.
 meetings     { entries: [text], unsummarized: [text] }, optional. Leave the key out when INCLUDE_CALENDAR is no, so the board shows no Meeting prep tile. entries holds each meeting Step 8F actually summarized, its returned text unchanged, newlines kept.
              unsummarized holds only the meetings past Step 8F's cap of 8, as "title, time" with no summary. A summarized meeting never goes in unsummarized. When the prep note names a related email thread, keep its webLink as a last line "Link: https://..." in that entry. The script turns it into a click-through to the email and never shows the line.
 notes        [text], optional. Note lines such as "Mailbox window truncated, older items may be missing.", shown above the summary
